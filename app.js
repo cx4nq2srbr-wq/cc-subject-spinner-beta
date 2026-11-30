@@ -1288,8 +1288,20 @@ function openPicker(type) {
             btn.onclick = () => selectPickerItem(i);
             grid.appendChild(btn);
         });
-    }
+    } else if (type === 'radioSubject') {
+        title.textContent = 'Jump to Subject';
+        grid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(100px, 1fr))';
+        const currentSub = radioPlaylist[currentRadioIndex]?.subject;
 
+        subjects.forEach((s, i) => {
+            const btn = document.createElement('button');
+            btn.className = `picker-btn ${s === currentSub ? 'selected' : ''}`;
+            btn.innerHTML = `<span style="display: block; font-size: 24px; margin-bottom: 4px;">${subjectIcons[s]}</span><span style="line-height: 1.2;">${s}</span>`;
+            btn.onclick = () => selectPickerItem(i);
+            grid.appendChild(btn);
+        });
+    }
+    
     overlay.style.display = 'flex';
 }
 
@@ -1308,8 +1320,9 @@ function selectPickerItem(idx) {
         document.getElementById('taMinuteScroll').scrollTo({ top: idx * 80, behavior: 'smooth' });
     } else if (currentPickerType === 'triviaCount') {
         document.getElementById('triviaCountScroll').scrollTo({ top: idx * 80, behavior: 'smooth' });
+    } else if (currentPickerType === 'radioSubject') {
+        jumpRadioToSubject(subjects[idx]);
     }
-
     if (userSettings.haptics && navigator.vibrate) navigator.vibrate(20);
     closePicker();
 }
@@ -2346,6 +2359,19 @@ function prevRadioTrack() {
     }
     currentRadioIndex = (currentRadioIndex - 1 + radioPlaylist.length) % radioPlaylist.length;
     loadRadioTrack(currentRadioIndex);
+    if (isRadioPlaying) playRadio();
+}
+
+function jumpRadioToSubject(subjectName) {
+    if (radioPlaylist.length === 0) return;
+
+    const targetIdx = radioPlaylist.findIndex(t => t.subject === subjectName);
+    if (targetIdx === -1) return;
+
+    currentRadioIndex = targetIdx;
+    radioAutoSkipCount = 0;
+    loadRadioTrack(currentRadioIndex);
+
     if (isRadioPlaying) playRadio();
 }
 
