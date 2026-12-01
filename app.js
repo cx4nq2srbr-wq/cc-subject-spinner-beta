@@ -1202,6 +1202,7 @@ function resetGridConfirmed() {
 let reviewSubjectIdx = localStorage.getItem('reviewSubjectIdx') ? parseInt(localStorage.getItem('reviewSubjectIdx'), 10) : 0;
 let reviewWeekIdx = localStorage.getItem('reviewWeekIdx') ? parseInt(localStorage.getItem('reviewWeekIdx'), 10) : 0;
 let currentPickerType = '';
+let pendingRadioSubject = '';
 
 function initReviewMode() {
     updateReviewDisplay();
@@ -1300,6 +1301,22 @@ function openPicker(type) {
             btn.onclick = () => selectPickerItem(i);
             grid.appendChild(btn);
         });
+    } else if (type === 'radioWeek') {
+        title.textContent = `${pendingRadioSubject} — Week`;
+        grid.style.gridTemplateColumns = 'repeat(auto-fill, minmax(60px, 1fr))';
+
+        const minW = getMinWeek();
+        const maxW = getMaxWeek();
+        const currentTrack = radioPlaylist[currentRadioIndex];
+
+        for (let w = minW; w <= maxW; w++) {
+            const btn = document.createElement('button');
+            const isCurrent = currentTrack && currentTrack.subject === pendingRadioSubject && currentTrack.week === w;
+            btn.className = `picker-btn ${isCurrent ? 'selected' : ''}`;
+            btn.textContent = w;
+            btn.onclick = () => selectPickerItem(w);
+            grid.appendChild(btn);
+        }
     }
     
     overlay.style.display = 'flex';
@@ -1321,7 +1338,19 @@ function selectPickerItem(idx) {
     } else if (currentPickerType === 'triviaCount') {
         document.getElementById('triviaCountScroll').scrollTo({ top: idx * 80, behavior: 'smooth' });
     } else if (currentPickerType === 'radioSubject') {
-        jumpRadioToSubject(subjects[idx]);
+        pendingRadioSubject = subjects[idx];
+        if (userSettings.haptics && navigator.vibrate) navigator.vibrate(20);
+
+        // If only 1 week is in range, skip the week picker and jump immediately
+        if (getMinWeek() === getMaxWeek()) {
+            jumpRadioTo(pendingRadioSubject, getMinWeek());
+            closePicker();
+        } else {
+            openPicker('radioWeek');
+        }
+        return; // Prevents closePicker() below from closing the new week modal
+    } else if (currentPickerType === 'radioWeek') {
+        jumpRadioTo(pendingRadioSubject, idx);
     }
     if (userSettings.haptics && navigator.vibrate) navigator.vibrate(20);
     closePicker();
@@ -2362,10 +2391,10 @@ function prevRadioTrack() {
     if (isRadioPlaying) playRadio();
 }
 
-function jumpRadioToSubject(subjectName) {
+function jumpRadioTo(subjectName, weekNum) {
     if (radioPlaylist.length === 0) return;
 
-    const targetIdx = radioPlaylist.findIndex(t => t.subject === subjectName);
+    const targetIdx = radioPlaylist.findIndex(t => t.subject === subjectName && t.week === weekNum);
     if (targetIdx === -1) return;
 
     currentRadioIndex = targetIdx;
