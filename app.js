@@ -2318,6 +2318,41 @@ function buildRadioPlaylist() {
     loadRadioTrack(currentRadioIndex);
 }
 
+const radioSubjectThemes = {
+    "Bible": {
+        bg: "linear-gradient(135deg, #f59e0b, #d97706)",
+        svg: `<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>`
+    },
+    "English": {
+        bg: "linear-gradient(135deg, #ec4899, #be185d)",
+        svg: `<path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"></path><line x1="16" y1="8" x2="2" y2="22"></line><line x1="17.5" y1="15" x2="9" y2="15"></line>`
+    },
+    "Geography": {
+        bg: "linear-gradient(135deg, #10b981, #047857)",
+        svg: `<circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>`
+    },
+    "History": {
+        bg: "linear-gradient(135deg, #ef4444, #b91c1c)",
+        svg: `<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>`
+    },
+    "Latin": {
+        bg: "linear-gradient(135deg, #8b5cf6, #6d28d9)",
+        svg: `<line x1="3" y1="22" x2="21" y2="22"></line><line x1="6" y1="18" x2="6" y2="11"></line><line x1="10" y1="18" x2="10" y2="11"></line><line x1="14" y1="18" x2="14" y2="11"></line><line x1="18" y1="18" x2="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon><line x1="4" y1="18" x2="20" y2="18"></line>`
+    },
+    "Math": {
+        bg: "linear-gradient(135deg, #3b82f6, #1d4ed8)",
+        svg: `<line x1="5" y1="9" x2="11" y2="9"></line><line x1="8" y1="6" x2="8" y2="12"></line><line x1="14" y1="9" x2="20" y2="9"></line><line x1="5.5" y1="15.5" x2="10.5" y2="20.5"></line><line x1="10.5" y1="15.5" x2="5.5" y2="20.5"></line><line x1="14" y1="17" x2="20" y2="17"></line><line x1="14" y1="20" x2="20" y2="20"></line>`
+    },
+    "Science": {
+        bg: "linear-gradient(135deg, #06b6d4, #0e7490)",
+        svg: `<path d="M9 3h6"></path><path d="M10 3v6.5L4.5 19a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5V3"></path><line x1="6.5" y1="15" x2="17.5" y2="15"></line>`
+    },
+    "Timeline": {
+        bg: "linear-gradient(135deg, #f97316, #c2410c)",
+        svg: `<circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline>`
+    }
+};
+
 function loadRadioTrack(index) {
     if (radioPlaylist.length === 0) return;
 
@@ -2330,6 +2365,14 @@ function loadRadioTrack(index) {
     document.getElementById('radioSeeker').value = 0;
     document.getElementById('radioTimeCurrent').textContent = "0:00";
     document.getElementById('radioTimeTotal').textContent = "-:--";
+
+    // Update album art gradient & minimalist SVG icon
+    const artEl = document.getElementById('radioArt');
+    const theme = radioSubjectThemes[track.subject];
+    if (artEl && theme) {
+        artEl.style.background = theme.bg;
+        artEl.innerHTML = `<svg viewBox="0 0 24 24" width="96" height="96" fill="none" stroke="white" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">${theme.svg}</svg>`;
+    }
 }
 
 function toggleRadioPlay() {
