@@ -421,7 +421,7 @@ function spinReel(reelId, items, finalValue, duration = 2400) {
 
     function playNextTick() {
         if (!isSpinning || currentTick >= sequence.length) return;
-        playSound(400, 'triangle', 0.02, 0.01);
+        playSound(400, 'triangle', 0.03, 0.03);
         currentTick++;
         const nextDelay = (duration / sequence.length) * (1 + Math.pow(currentTick / sequence.length, 2) * 10);
         if (currentTick < sequence.length) setTimeout(playNextTick, nextDelay);
