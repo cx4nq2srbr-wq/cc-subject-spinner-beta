@@ -776,6 +776,20 @@ voiceAudio.addEventListener('ended', () => {
     activeVoiceBtn = null;
 });
 
+voiceAudio.addEventListener('timeupdate', updateVoiceoverProgress);
+
+function updateVoiceoverProgress() {
+    if (!activeVoiceBtn || isNaN(voiceAudio.duration) || voiceAudio.duration <= 0) return;
+    const btn = document.getElementById(activeVoiceBtn);
+    if (!btn) return;
+
+    const fill = btn.querySelector('.audio-progress-fill');
+    if (!fill) return;
+
+    const percent = Math.min(100, Math.max(0, (voiceAudio.currentTime / voiceAudio.duration) * 100));
+    fill.style.strokeDashoffset = 100 - percent;
+}
+
 function prepVoiceover(subject, week, btnId) {
     const btn = document.getElementById(btnId);
     if (!btn) return;
@@ -851,7 +865,22 @@ function setAudioIcon(btnId, isPlaying, isFull = false) {
 
     if (isPlaying) {
         btn.classList.add('playing', isFull ? 'playing-full' : 'playing-regular');
-        btn.innerHTML = `<svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>`;
+
+        const viewBox = isFull ? '0 0 42 56' : '0 0 42 42';
+        const ringPath = isFull
+            ? 'M 21 1.5 A 19.5 19.5 0 0 1 40.5 21 L 40.5 35 A 19.5 19.5 0 0 1 1.5 35 L 1.5 21 A 19.5 19.5 0 0 1 21 1.5 Z'
+            : 'M 21 1.5 A 19.5 19.5 0 1 1 20.99 1.5 Z';
+
+        btn.innerHTML = `
+            <svg class="audio-progress-ring" viewBox="${viewBox}">
+                <path class="audio-progress-track" d="${ringPath}"></path>
+                <path class="audio-progress-fill" pathLength="100" d="${ringPath}"></path>
+            </svg>
+            <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>
+        `;
+
+        // Snap immediately to current timestamp if resuming a paused track
+        updateVoiceoverProgress();
     } else {
         btn.innerHTML = `<svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>`;
     }
