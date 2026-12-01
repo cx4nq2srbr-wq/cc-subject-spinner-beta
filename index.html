@@ -356,12 +356,17 @@
       </div>
     </button>
 
-    <div class="setting-item" style="cursor: default;">
+    <button class="setting-item" onclick="openChangelogModal()">
       <div class="setting-text">
         <h4>App Version</h4>
-        <p>Current: v<span id="app-version">Loading...</span></p>
+        <p>Current: v<span id="app-version">Loading...</span> • What's new</p>
       </div>
-    </div>
+      <div style="color: var(--text-muted);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width: 22px; height: 22px;">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </div>
+    </button>
   </div>
 </div>
 
@@ -716,6 +721,15 @@
     <textarea id="contactMessage" rows="5" placeholder="Type your message here..." style="width: 100%; padding: 12px; margin-top: 5px; margin-bottom: 20px; border-radius: 12px; border: 2px solid rgba(74, 144, 226, 0.2); font-family: inherit; font-size: 16px; resize: none; box-sizing: border-box; background: white; color: var(--text-main);"></textarea>
 
     <button onclick="submitContactForm()" style="width: 100%; background: var(--primary); color: white; border: none; padding: 15px; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 15px rgba(255,111,97,0.3);">Send Email</button>
+  </div>
+</div>
+
+<!-- What's New / Changelog Modal -->
+<div id="changelogModalOverlay" onclick="if(event.target === this) closeChangelogModal()" style="display: none; position: fixed; inset: 0; align-items: center; justify-content: center; background: rgba(0,0,0,0.5); z-index: 6000;">
+  <div class="confirmBox" style="text-align: left; max-width: 380px;">
+    <h3 id="changelogTitle" style="margin: 0 0 12px 0; color: var(--primary); font-size: 20px;">What's New</h3>
+    <ul id="changelogList" style="margin: 0 0 20px 0; padding-left: 20px; line-height: 1.6; font-size: 15px; font-weight: 600;"></ul>
+    <button onclick="closeChangelogModal()" style="width: 100%; background: var(--primary); color: white; border: none; padding: 12px; border-radius: 12px; font-weight: 800; cursor: pointer;">Got It</button>
   </div>
 </div>
 

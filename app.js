@@ -240,6 +240,8 @@ window.onload = function () {
         .then(m => {
             const verEl = document.getElementById('app-version');
             if (verEl) verEl.innerText = m.version;
+            window.appVersionText = m.version || "";
+            window.appChangelog = Array.isArray(m.changelog) ? m.changelog : [];
         })
         .catch(() => {
             const verEl = document.getElementById('app-version');
@@ -2942,6 +2944,35 @@ function openContactModal() {
     if (userSettings.haptics && navigator.vibrate) navigator.vibrate(10);
     document.getElementById('contactMessage').value = "";
     document.getElementById('contactModalOverlay').style.display = 'flex';
+}
+
+function openChangelogModal() {
+    if (userSettings.haptics && navigator.vibrate) navigator.vibrate(10);
+
+    const titleEl = document.getElementById('changelogTitle');
+    const listEl = document.getElementById('changelogList');
+    if (!titleEl || !listEl) return;
+
+    titleEl.textContent = window.appVersionText ? `What's New in v${window.appVersionText}` : "What's New";
+    listEl.innerHTML = "";
+
+    const notes = (window.appChangelog && window.appChangelog.length > 0)
+        ? window.appChangelog
+        : ["General bug fixes and performance improvements."];
+
+    notes.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        li.style.marginBottom = '8px';
+        listEl.appendChild(li);
+    });
+
+    document.getElementById('changelogModalOverlay').style.display = 'flex';
+}
+
+function closeChangelogModal() {
+    if (userSettings.haptics && navigator.vibrate) navigator.vibrate(10);
+    document.getElementById('changelogModalOverlay').style.display = 'none';
 }
 
 function closeContactModal() {
