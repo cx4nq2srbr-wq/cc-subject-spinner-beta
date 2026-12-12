@@ -516,6 +516,23 @@ button:disabled svg text {
 .info-btn:hover { background: rgba(255, 255, 255, 0.4); }
 .info-btn:active { transform: translateY(-50%) scale(0.85); }
 
+#clearGroupBtn {
+  margin: 4px auto 12px auto;
+  padding: 10px 20px;
+  border-radius: 20px;
+  border: 2px solid rgba(74, 144, 226, 0.35);
+  background: var(--card-bg);
+  color: var(--secondary);
+  font-size: 14px !important;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+#clearGroupBtn:active {
+  transform: scale(0.95);
+}
 
 /* ==========================================================================
    6. BOTTOM NAVIGATION BAR
@@ -1479,3 +1496,9 @@ body.dark-mode #walkthroughTooltip {
 }
 body.dark-mode #walkTitle { color: #f8fafc !important; }
 body.dark-mode #walkDesc { color: #cbd5e1 !important; }
+
+body.dark-mode #clearGroupBtn {
+  background: rgba(30, 41, 59, 0.9);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: #f8fafc;
+}

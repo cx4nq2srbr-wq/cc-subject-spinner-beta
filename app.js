@@ -43,6 +43,23 @@ const latinTwinGroups = [
     [11, 12, 23, 24] // Future Perfect Tense
 ];
 
+const lessonSeriesGroups = {
+    1: {
+        "English": [[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], [15, 16, 17, 18, 19], [22, 23, 24]],
+        "History": [[1, 2]],
+        "Bible": [[1, 2], [12, 13], [17, 18], [20, 21]]
+    },
+    2: {
+        "English": [[11, 12, 13]],
+        "Bible": [[1, 2], [10, 11, 12]]
+    },
+    3: {
+        "Bible": [[4, 5, 6, 7, 8], [9, 10, 11, 12], [14, 15]],
+        "Geography": [[1, 2]],
+        "Latin": [[12, 13], [15, 16], [18, 19], [20, 21], [22, 23, 24]]
+    }
+};
+
 const challengeIds = [
     'challengeContainer', 'taMenuContainer', 'taGameContainer',
     'mistakeGameContainer', 'mapMenuContainer', 'mapGameContainer',
@@ -314,7 +331,7 @@ function spinBoth() {
     toggleBtn.disabled = true;
     undoBtn.disabled = true;
     document.getElementById('flagBtn').disabled = true;
-
+    
     toggleBtn.textContent = '▼ Show Answer ▼';
     document.getElementById('answerContainer').classList.remove('open');
     ansDiv.textContent = "";
@@ -325,7 +342,8 @@ function spinBoth() {
     const week = availableWeeks[Math.floor(Math.random() * availableWeeks.length)];
     const subIdx = subjects.indexOf(subject);
     const weekIdx = weeks.indexOf(week);
-
+    const clearBtn = document.getElementById('clearGroupBtn');
+    if (clearBtn) clearBtn.style.display = 'none';
     const spinDuration = userSettings.turbo ? 500 : 2000;
     const weekDuration = userSettings.turbo ? 700 : 2800;
     const finalTimeout = userSettings.turbo ? 750 : 2600;
@@ -375,6 +393,7 @@ function spinBoth() {
 
             saveToDevice();
             buildGrid();
+            updateGroupClearBtn(subject, week);
 
             const remaining = subjects.some(s =>
                 !blockedSubjects.includes(s) &&
@@ -451,6 +470,11 @@ function undoLastSpin() {
 
     // Restore lesson on the grid
     gridState[undoneSpin.subject][undoneSpin.week] = true;
+    if (undoneSpin.clearedGroupWeeks) {
+    undoneSpin.clearedGroupWeeks.forEach(w => {
+        gridState[undoneSpin.subject][w] = true;
+    });
+}
     if (undoneSpin.subject === "Latin" && currentCycle === 2) {
         const group = latinTwinGroups.find(g => g.includes(undoneSpin.week));
         if (group) {
@@ -493,6 +517,7 @@ function undoLastSpin() {
         promptDiv.textContent = prev.prompt;
         ansDiv.innerHTML = prev.answer;
         undoBtn.disabled = false;
+        updateGroupClearBtn(prev.subject, prev.week);
     } else {
         document.getElementById('subjectReel').style.transform = `translateY(0)`;
         document.getElementById('weekReel').style.transform = `translateY(0)`;
@@ -503,7 +528,8 @@ function undoLastSpin() {
         if (audioBtn) audioBtn.style.display = 'none';
         const infoBtn = document.getElementById('infoBtnMain');
         if (infoBtn) infoBtn.style.display = 'none';
-
+        const clearBtn = document.getElementById('clearGroupBtn');
+        if (clearBtn) clearBtn.style.display = 'none';
         undoBtn.disabled = true;
     }
 
@@ -519,6 +545,69 @@ function undoLastSpin() {
     buildGrid();
 }
 
+function updateGroupClearBtn(subject, week) {
+    const btn = document.getElementById('clearGroupBtn');
+    if (!btn) return;
+
+    const groups = lessonSeriesGroups[currentCycle]?.[subject] || [];
+    const group = groups.find(g => g.includes(week));
+
+    if (!group) {
+        btn.style.display = 'none';
+        return;
+    }
+
+    const minLimit = getMinWeek();
+    const maxLimit = getMaxWeek();
+    const remainingInGroup = group.filter(w =>
+        isWeekActive(w, minLimit, maxLimit) && gridState[subject][w]
+    );
+
+    if (remainingInGroup.length > 0) {
+        const startW = group[0];
+        const endW = group[group.length - 1];
+        btn.textContent = `Clear Whole Group (Weeks ${startW}–${endW})`;
+        btn.style.display = 'inline-block';
+    } else {
+        btn.style.display = 'none';
+    }
+}
+
+function clearCurrentGroup() {
+    const currentSpin = spinHistory.length > 0 ? spinHistory[spinHistory.length - 1] : null;
+    if (!currentSpin) return;
+
+    const groups = lessonSeriesGroups[currentCycle]?.[currentSpin.subject] || [];
+    const group = groups.find(g => g.includes(currentSpin.week));
+    if (!group) return;
+
+    const minLimit = getMinWeek();
+    const maxLimit = getMaxWeek();
+    currentSpin.clearedGroupWeeks = currentSpin.clearedGroupWeeks || [];
+
+    group.forEach(w => {
+        if (isWeekActive(w, minLimit, maxLimit) && gridState[currentSpin.subject][w]) {
+            gridState[currentSpin.subject][w] = false;
+            currentSpin.clearedGroupWeeks.push(w);
+        }
+    });
+
+    if (userSettings.haptics && navigator.vibrate) navigator.vibrate([20, 30, 20]);
+    saveToDevice();
+    buildGrid();
+    updateGroupClearBtn(currentSpin.subject, currentSpin.week);
+
+    // Check if clearing the group finished the entire board
+    const remaining = subjects.some(s =>
+        !blockedSubjects.includes(s) &&
+        weeks.some(w => isWeekActive(w, minLimit, maxLimit) && gridState[s][w])
+    );
+    if (!remaining) {
+        setSpinLabel('Done');
+        spinBtn.style.background = '#22c55e';
+        spinBtn.style.fontSize = '14px';
+    }
+}
 
 /* ==========================================================================
    4. MISTAKES FLAGGING & BADGES
@@ -1204,6 +1293,9 @@ function resetGridConfirmed() {
     isSpinning = false;
     hideResetConfirm();
     spinHistory = [];
+    
+    const clearBtn = document.getElementById('clearGroupBtn');
+if (clearBtn) clearBtn.style.display = 'none';
 
     subjects.forEach(s => {
         gridState[s] = {};
