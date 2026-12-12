@@ -56,7 +56,7 @@ const lessonSeriesGroups = {
     3: {
         "Bible": [[4, 5, 6, 7, 8], [9, 10, 11, 12], [14, 15]],
         "Geography": [[1, 2]],
-        "Latin": [[12, 13], [15, 16], [18, 19], [20, 21], [22, 23, 24]]
+        "Latin": [[4, 5], [6, 7, 8]]
     }
 };
 
@@ -564,9 +564,7 @@ function updateGroupClearBtn(subject, week) {
     );
 
     if (remainingInGroup.length > 0) {
-        const startW = group[0];
-        const endW = group[group.length - 1];
-        btn.textContent = `Clear Whole Group (Weeks ${startW}–${endW})`;
+        btn.textContent = 'Clear Series';
         btn.style.display = 'inline-block';
     } else {
         btn.style.display = 'none';
@@ -1293,7 +1291,7 @@ function resetGridConfirmed() {
     isSpinning = false;
     hideResetConfirm();
     spinHistory = [];
-    
+
     const clearBtn = document.getElementById('clearGroupBtn');
 if (clearBtn) clearBtn.style.display = 'none';
 

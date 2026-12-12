@@ -517,13 +517,18 @@ button:disabled svg text {
 .info-btn:active { transform: translateY(-50%) scale(0.85); }
 
 #clearGroupBtn {
-  margin: 4px auto 12px auto;
-  padding: 10px 20px;
-  border-radius: 20px;
+  position: fixed;
+  right: 10px;
+  bottom: calc(163px + env(safe-area-inset-bottom, 0px));
+  z-index: 600;
+  padding: 6px 12px;
+  border-radius: 14px;
   border: 2px solid rgba(74, 144, 226, 0.35);
   background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   color: var(--secondary);
-  font-size: 14px !important;
+  font-size: 12px !important;
   font-weight: 800;
   cursor: pointer;
   box-shadow: var(--shadow);
